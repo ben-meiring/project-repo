@@ -16,6 +16,22 @@ The crescents exhibit a secondary SHC peak absent in the blobs. At small initial
 
 ![Initialization sweep: affine plateau, delayed nonlinear peak and LR sensitivity.](figures/shc_small_initialization.png)
 
+### Training animations
+
+Standard initialization, $\sigma=1$:
+
+![Standard initialization](animations/crescent_strings_standard.gif)
+
+Reduced initialization, $\sigma=10^{-1}$:
+
+![Small initialization](animations/crescent_strings_init_01.gif)
+
+Tiny initialization, $\sigma=10^{-6}$:
+
+![Tiny initialization](animations/crescent_strings_init_1e6.gif)
+
+![SHC for the three animated runs](figures/shc_gif_runs.png)
+
 ## 2. What changes at the transition?
 
 The SHC peak coincides closely with the onset of linear separability of the hidden representations. This was tested using the signed gap between the convex hulls of the two classes, across depth and training time.
@@ -47,11 +63,18 @@ A narrower peak in relative time alone is insufficient. The main next experiment
 
 ## Project files
 
-- `output/optimization_strings_dense/`: original training and rendering scripts, run metadata, and (in the separate checkpoint archive) the saved trajectories, weights and NTKs. The baseline Adam schedule reduces LR to $2\times10^{-4}$ after update 8000.
-- `output/classification_2d/`: original fixed datasets. `output/regime_ensemble/`: original reference checkpoints for rendering checks.
-- `gd_analysis/`: GD reproduction and tail-fitting scripts, with the original numerical operations and local relative file paths.
-- `figures/`, `animations/`, `data/`: archived figures, GIFs and numerical results.
+- `output/optimization_strings_dense/`: original Adam training and trajectory rendering scripts, run metadata and animation timing. The baseline schedule reduces the LR to $2\times10^{-4}$ after update 8000.
+- `output/classification_2d/`: exact original training and test inputs and labels for both datasets, repackaged into compact NumPy archives (64 training and 16 test samples each).
+- `gd_analysis/`: original GD reproduction and tail-fitting scripts, with local relative file paths.
+- `figures/`, `animations/`: archived plots and original training GIFs.
 
-**Import status:** binary figures, datasets, GIFs and checkpoints are in the two project ZIP archives and have not yet been uploaded to this repository. Extract the archives into the repository root to restore the relative paths.
+**Import status:** the input datasets, displayed figures, three crescent GIFs and training/analysis scripts are included. Large archived checkpoints, reference NTKs, the original combined blobs/crescents GIF and saved sweep arrays have not been transferred. Regenerate trajectories and GD losses with the scripts below.
 
-Install requirements.txt; from this project directory, run python gd_analysis/retrain.py 1.0 and python gd_analysis/fit.py for the GD analysis, or python output/optimization_strings_dense/train.py and python output/optimization_strings_dense/render.py for the original run and animation. These relocated scripts have not been rerun after packaging; code for all later sweeps is not available.
+```bash
+pip install -r requirements.txt
+python gd_analysis/retrain.py 1.0
+python gd_analysis/fit.py
+python output/optimization_strings_dense/train.py
+```
+
+Run these commands from this project directory. The original rendering script expects the archived reference checkpoints for its verification step; code for every later sweep is not available.
