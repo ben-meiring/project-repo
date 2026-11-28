@@ -30,11 +30,11 @@ The window spans two units of $\tau$ (nine checkpoints); SHC is divided by $v_W^
 
 ### Training animations
 
-Illustrative original runs at $\eta=10^{-3}$ (not the fixed-LR sweep above).
+Fixed-LR Adam runs at the same learning rate as the plots above, with adaptive playback of recorded trajectories.
 
-| Standard initialization | $\sigma=0.1$ |
-|:--:|:--:|
-| <img src="animations/crescent_strings_standard.gif" width="300" alt="Standard initialization trajectory animation"> | <img src="animations/crescent_strings_init_01.gif" width="300" alt="Reduced initialization trajectory animation"> |
+| σ = 1 | σ = 0.1 | σ = 0.01 |
+|:--:|:--:|:--:|
+| <img src="animations/crescent_strings_sigma_standard.gif" width="230" alt="Standard initialization"> | <img src="animations/crescent_strings_sigma_0p1.gif" width="230" alt="Small initialization"> | <img src="animations/crescent_strings_sigma_0p01.gif" width="230" alt="Smallest initialization"> |
 
 ## What changes at the transition?
 
@@ -90,6 +90,7 @@ python run_revision.py --lr 0.000125 --scales 0.1 0.01 --skip-baseline
 python analyze_revision.py
 node render_figures.js
 python plot_delta.py
+python render_animations.py
 ```
 
 Input datasets are in `output/classification_2d/`; the sweep imports the original initialization and block definitions from `output/optimization_strings_dense/train.py`. The fixed-LR sweep and the half-LR check are summarized in [results/summary.json](results/summary.json); figure coordinates are stored in results/plot_data.json. Dense run arrays are regenerated locally in runs/ rather than committed.
