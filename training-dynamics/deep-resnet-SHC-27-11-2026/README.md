@@ -87,4 +87,4 @@ python analyze_revision.py
 node render_figures.js
 ```
 
-Input datasets are in `output/classification_2d/`; the original training/rendering scripts and other analyses are retained. The fixed-LR sweep and the half-LR check are summarized in [results/summary.json](results/summary.json); figure coordinates are stored in results/plot_data.json. Dense run arrays are regenerated locally in runs/ rather than committed.
+Input datasets are in `output/classification_2d/`; the sweep imports the original initialization and block definitions from `output/optimization_strings_dense/train.py`. The fixed-LR sweep and the half-LR check are summarized in [results/summary.json](results/summary.json); figure coordinates are stored in results/plot_data.json. Dense run arrays are regenerated locally in runs/ rather than committed.
