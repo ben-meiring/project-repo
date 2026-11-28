@@ -1,87 +1,90 @@
-# Feature-learning transitions in ResNets
+# Feature-learning transitions in deep ResNets
 
-## 1. Setup and initialization dependence
+We investigate how nonlinear features emerge during optimization, using the spectral heat capacity (SHC) of sample losses as a diagnostic of learning transitions, following [Hennick & Corlouer](https://arxiv.org/abs/2603.29805).
 
-64-layer, width-64 tanh ResNet, trained on 64 samples (blobs or two crescents) with class targets $(\pm1.5,0)$ and endpoint MSE. Residual updates scale as $1/L$; full-batch Adam uses learning rate $10^{-3}$ in the baseline. The initialization multiplier $\sigma$ scales both weight matrices of each residual block relative to the original initialization.
+**Setup.** A 64-layer, width-64 tanh ResNet maps 64 two-dimensional samples (blobs or crescents) to class targets $(\pm1.5,0)$. Residual increments scale as $1/L$. All new plots use full-batch Adam at fixed $\eta=2.5\times10^{-4}$, seed 0, and time $\tau=n\eta/10^{-3}$. The initialization multiplier $\sigma$ scales both weight matrices in each block.
 
-Following [Hennick & Corlouer](https://arxiv.org/abs/2603.29805), define the temporal covariance of per-sample losses and the spectral heat capacity:
+For the vector of individual losses $\ell_i$, define the 2RDM over a time window $W$ and its SHC:
 
-$$C_{ij}(t)=\operatorname{Cov}_{s\in W_t}[\ell_i(s),\ell_j(s)],\qquad S(t)=\frac{\operatorname{tr} C^2}{N}-\frac{(\operatorname{tr} C)^2}{N^2}.$$
+$$
+C_{ij}=\langle\ell_i\ell_j\rangle_W-\langle\ell_i\rangle_W\langle\ell_j\rangle_W
+$$
 
-For a narrow centered window of temporal variance $v_W$,
+$$
+S=\frac{1}{N}\sum_{i,j}C_{ij}^2-\left(\frac{1}{N}\sum_i C_{ii}\right)^2.
+$$
 
-$$S(t)\simeq\frac{N-1}{N^2}v_W^2\|\dot{\boldsymbol\ell}(t)\|^4.$$
+For a narrow centered window with temporal variance $v_W$,
 
-The crescents exhibit a secondary SHC peak absent in the blobs. At small initialization, learning approaches an affine-loss plateau (MSE $\simeq0.433$) before nonlinear feature learning begins. At $\sigma=0.1$, the late peak moves from update 206 to 779 with little change in absolute width (27.2 vs. 25.8 updates). At $\sigma=10^{-6}$ it becomes much sharper, but is not learning-rate converged.
+$$
+S\simeq\frac{N-1}{N^2}v_W^2\|\dot{\boldsymbol{\ell}}\|^4.
+$$
 
-![Initialization sweep: affine plateau, delayed nonlinear peak and LR sensitivity.](figures/shc_small_initialization.png)
+## Initialization dependence
+
+The crescents approach an affine-loss plateau ($\mathrm{MSE}\simeq0.433$) before learning nonlinear features. Reducing initialization delays the late SHC peak and narrows its absolute width (18.6 to 4.7 in $\tau$ across the displayed sweep).
+
+![Training loss and SHC for four initialization scales](figures/init_sweep.svg)
+
+The window spans two units of $\tau$ (nine checkpoints); SHC is divided by $v_W^2$ to remove the leading window dependence. At the smallest scale, halving LR substantially changes the peak, so this is not yet a converged small-initialization limit.
 
 ### Training animations
 
-Standard initialization, $\sigma=1$:
+Illustrative original runs at $\eta=10^{-3}$ (not the fixed-LR sweep above).
 
-![Standard initialization](animations/crescent_strings_standard.gif)
+| Standard initialization | $\sigma=0.1$ |
+|:--:|:--:|
+| <img src="animations/crescent_strings_standard.gif" width="300" alt="Standard initialization trajectory animation"> | <img src="animations/crescent_strings_init_01.gif" width="300" alt="Reduced initialization trajectory animation"> |
 
-Reduced initialization, $\sigma=10^{-1}$:
+## What changes at the transition?
 
-![Small initialization](animations/crescent_strings_init_01.gif)
+In the standard run, class representations first become linearly separable at $\tau\simeq190$, close to the SHC maximum at $\tau=191.75$. Separability subsequently propagates backward through depth. The affine-fit error measures the relative RMS residual of an affine map from hidden states to final outputs.
 
-Tiny initialization, $\sigma=10^{-6}$:
+<p align="center"><img src="figures/adam_transition.svg" width="820" alt="Adam SHC, signed convex-hull gap, and downstream affine-fit error"></p>
 
-![Tiny initialization](animations/crescent_strings_init_1e6.gif)
+Class separability does not by itself establish linear or decoupled learning dynamics.
 
-![SHC for the three animated runs](figures/shc_gif_runs.png)
+## Peak models and the small-initialization limit
 
-## 2. What changes at the transition?
+For a balanced scalar mode of a deep linear network, [Saxe et al.](https://arxiv.org/abs/1312.6120) write $a=\prod_{j=1}^L w_j$; with squared loss $(s-a)^2/2$ and balanced positive weights, $\partial a/\partial w_j=a^{1-1/L}$. Gradient flow gives
 
-The SHC peak coincides closely with the onset of linear separability of the hidden representations. This was tested using the signed gap between the convex hulls of the two classes, across depth and training time.
+$$
+\frac{da}{dt}=L a^{2-2/L}(s-a).
+$$
 
-| Optimizer | SHC peak | First class separability |
-|:--|--:|--:|
-| Adam ($\eta=10^{-3}$) | 206 | 204 |
-| GD ($\eta=1$) | 130 | 133 |
+For a scalar mode of a deep linear residual network (DLRN), with $a=\prod_j(1+b_j/L)$ and independent residual-block parameters $\theta_j$, the corresponding exact equation in $T=t/L$ is
 
-![SHC, convex-hull gap and downstream affine-fit error. Dashed lines indicate the SHC peak.](figures/resnet_separability_shc.png)
+$$
+\frac{da}{dT}=a^2(s-a)D,\qquad
+D=\frac{1}{L}\sum_j\frac{\|\nabla_{\theta_j}b_j\|^2}{(1+b_j/L)^2}.
+$$
 
-Class separability spreads backward through depth after the transition. This is not the same as dynamical mode decoupling, and does not establish a deep-linear reduction.
+For direct scalar residual weights $b_j=\theta_j$ of bounded size, $D\to1$ as $L\to\infty$; for general block parameterizations it need not be constant.
 
-Increasing width to 1024 or depth to 512 did not systematically sharpen the relative peak width in the tested settings. These are finite, primarily single-seed sweeps; initialization appears to be the more promising limit.
+As a phenomenological model, take $\dot a=b a^\alpha(s-a)$. With a fixed dominant loss mode $q\propto(s-a)^2$, the narrow-window SHC is proportional to $[a^\alpha(s-a)^2]^4$. The generalized Saxe curve fits the Adam peak well ($\alpha\simeq2.69$, $R^2\simeq0.9984$), but fails to capture the long falling tail.
 
-## 3. Peak models and the small-initialization limit
+![Normalized SHC and logarithmic tail, same generalized Saxe fit](figures/saxe_peak_and_tail.svg)
 
-A generalized [Saxe](https://arxiv.org/abs/1312.6120) equation, $\dot a=b a^\alpha(s-a)$, fits the central GD peak very well ($R^2\simeq0.999$), but even a Gaussian gives $R^2\simeq0.989$. On a logarithmic scale, all tested single-mode profiles underestimate the falling tail. The peak fit is not compelling evidence for the mechanism.
+**Conjecture.** Isolate the late peak, center at its maximum $\tau_*(\sigma)$, and normalize its area. Does the result converge weakly to a delta function?
 
-![Fits to the central three decades of the GD peak, extrapolated to the tails.](figures/gd_shc_log_core_extrapolation.png)
+$$
+\frac{S_{\mathrm{late}}(\tau+\tau_*(\sigma);\sigma)}
+{\int S_{\mathrm{late}}(u;\sigma)\,du}
+\to\delta(\tau),\qquad \sigma\to0.
+$$
 
-**Conjecture.** After isolating the late peak and centering training time at its maximum $t_*(\sigma)$, the normalized SHC converges weakly to a delta function:
+This requires vanishing absolute peak width in a specified time coordinate and a learning-rate convergence check; the current evidence is suggestive, not conclusive.
 
-$$\frac{S_{\mathrm{late}}(t+t_*(\sigma);\sigma)}{\int S_{\mathrm{late}}(u;\sigma)\,du}\rightharpoonup\delta(t),\qquad\sigma\to0.$$
+## Reproduction
 
-A narrower peak in relative time alone is insufficient. The main next experiment is to establish LR convergence at each initialization scale, specify the time coordinate, and measure absolute width, integrated peak area and the evolution of a structural order parameter. A discontinuous order parameter would provide stronger evidence for a first-order dynamical transition.
-
-*Provenance:* numerical results and figures are from the original experiment archive and subsequent sweeps; not all intermediate sweep arrays are available. The delta limit is a conjecture, not an established result.
-
-## Project files
-
-- `output/optimization_strings_dense/`: original Adam training and trajectory rendering scripts, run metadata and animation timing. The baseline schedule reduces the LR to $2\times10^{-4}$ after update 8000.
-- `output/classification_2d/`: exact original training and test inputs and labels for both datasets, repackaged into compact NumPy archives (64 training and 16 test samples each).
-- `gd_analysis/`: original GD reproduction and tail-fitting scripts, with local relative file paths.
-- `shc_analysis.py`: consolidated reproduction driver for Adam/GD, initialization, width and depth sweeps, dense per-sample losses, SHC and optional 2RDMs/activation snapshots.
-- `figures/`, `animations/`: archived plots and original training GIFs.
-
-**Import status:** the input datasets, displayed figures, three crescent GIFs and training/analysis scripts are included. Large archived checkpoints, reference NTKs, the original combined blobs/crescents GIF and saved sweep arrays have not been transferred. Regenerate trajectories and GD losses with the scripts below.
+Run from this directory:
 
 ```bash
 pip install -r requirements.txt
-python shc_analysis.py --dataset crescents --init-scale 1 --output runs/standard.npz
-python shc_analysis.py --dataset crescents --init-scale 0.1 --output runs/init_01.npz
-python shc_analysis.py --dataset crescents --init-scale 1e-6 --output runs/init_1e6.npz
-python shc_analysis.py --dataset crescents --optimizer gd --lr 1 --steps 350 --output runs/gd.npz
-python gd_analysis/retrain.py 1.0
-python gd_analysis/fit.py
-python output/optimization_strings_dense/train.py
+python run_revision.py
+python run_revision.py --lr 0.000125 --scales 0.1 0.01 --skip-baseline
+python analyze_revision.py
+node render_figures.js
 ```
 
-Run these commands from this project directory. The original rendering script expects the archived reference checkpoints for its verification step; code for every later sweep is not available.
-
-The consolidated driver was checked locally against the archived standard-initialization runs: all GD sample losses through update 350 matched exactly; the Adam mean loss through update 300 differed by at most $4.4\times10^{-16}$. The three-checkpoint SHC calculation recovered peaks at updates 130 (GD) and 206 (Adam). Later sweep settings can be varied from the command line; the consolidated code is a reconstruction, not a claim that every historical sweep script has been recovered. Use `--save-covariances` to write the 2RDMs, or `--record-every 10` to save activation trajectories every ten updates.
+Input datasets are in `output/classification_2d/`; the original training/rendering scripts and other analyses are retained. The fixed-LR sweep and the half-LR check are summarized in [results/summary.json](results/summary.json); figure coordinates are stored in results/plot_data.json. Dense run arrays are regenerated locally in runs/ rather than committed.
