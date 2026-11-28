@@ -73,6 +73,10 @@ $$
 \to\delta(\tau),\qquad \sigma\to0.
 $$
 
+<p align="center"><img src="figures/conjecture_delta_plot.svg" width="660" alt="Centered area-normalized late SHC at four initialization scales"></p>
+
+The late peak is isolated by integrating from the preceding plateau minimum to the end of training. Its area-normalized height increases from 0.044 to 0.147 as the initialization multiplier decreases from 0.1 to 0.01, while its FWHM drops from 18.6 to 4.7 scaled-time units. No horizontal rescaling is applied.
+
 This requires vanishing absolute peak width in a specified time coordinate and a learning-rate convergence check; the current evidence is suggestive, not conclusive.
 
 ## Reproduction
@@ -85,6 +89,7 @@ python run_revision.py
 python run_revision.py --lr 0.000125 --scales 0.1 0.01 --skip-baseline
 python analyze_revision.py
 node render_figures.js
+python plot_delta.py
 ```
 
 Input datasets are in `output/classification_2d/`; the sweep imports the original initialization and block definitions from `output/optimization_strings_dense/train.py`. The fixed-LR sweep and the half-LR check are summarized in [results/summary.json](results/summary.json); figure coordinates are stored in results/plot_data.json. Dense run arrays are regenerated locally in runs/ rather than committed.
