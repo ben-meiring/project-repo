@@ -4,9 +4,9 @@ At what point during training does a ResNet learn a nonlinear feature? We study 
 
 **Setup.** We train a ResNet of depth $L=64$ and width 64 on $N=64$ two-dimensional samples, with MSE loss and class targets $(\pm1.5,0)$. Each residual block takes the form
 
-$
+$$
 h_{j+1}=h_j+\frac{1}{L}f_j(h_j),
-$
+$$
 
 where $f_j$ is a two-layer MLP with tanh activation. We use full-batch Adam at fixed $\eta=2.5\times10^{-4}$, seed 0, and measure training time in units $\tau=n\eta/10^{-3}$, where $n$ is the number of optimizer updates. The initialization multiplier $\sigma$ scales both weight matrices in each block relative to the standard initialization. The experiments below use the crescent dataset.
 
