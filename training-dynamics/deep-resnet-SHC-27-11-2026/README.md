@@ -30,11 +30,9 @@ The window spans two units of $\tau$ (nine checkpoints); SHC is divided by $v_W^
 
 ### Training animations
 
-Fixed-LR Adam runs at the same learning rate as the plots above, with adaptive playback of recorded trajectories.
+Synchronized full-training trajectories for σ = 1, 0.1 and 0.01, at the same fixed Adam learning rate as the plots. All three cover τ = 0–1700 in 11 seconds, with a shared training clock and a short final hold.
 
-| σ = 1 | σ = 0.1 | σ = 0.01 |
-|:--:|:--:|:--:|
-| <img src="animations/crescent_strings_sigma_standard.gif" width="230" alt="Standard initialization"> | <img src="animations/crescent_strings_sigma_0p1.gif" width="230" alt="Small initialization"> | <img src="animations/crescent_strings_sigma_0p01.gif" width="230" alt="Smallest initialization"> |
+![Synchronized 11-second training animation](animations/resnet_full_training_preview_11s.gif)
 
 ## What changes at the transition?
 
