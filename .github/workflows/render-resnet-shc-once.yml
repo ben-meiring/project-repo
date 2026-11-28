@@ -1,0 +1,46 @@
+name: Replace SHC GIF with synchronized full-training preview
+on:
+  push:
+    paths:
+      - '.github/workflows/render-resnet-shc-once.yml'
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Render and verify 11-second GIF
+        working-directory: training-dynamics/deep-resnet-SHC-27-11-2026
+        run: |
+          python -m pip install -r requirements.txt
+          python render_animations.py
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path("README.md")
+          old=p.read_text()
+          start=old.index("### Training animations")
+          end=old.index("## What changes at the transition?",start)
+          section="""### Training animations
+
+          Synchronized full-training trajectories for σ = 1, 0.1 and 0.01, at the same fixed Adam learning rate as the plots. All three cover τ = 0–1700 in 11 seconds, with a shared training clock and a short final hold.
+
+          ![Synchronized 11-second training animation](animations/resnet_full_training_preview_11s.gif)
+
+          """
+          summary=json.loads(Path("results/animation_summary.json").read_text())
+          assert summary["duration_ms"]==11000 and summary["recorded_snapshots"]==341
+          p.write_text(old[:start]+section+old[end:])
+          for name in ("crescent_strings_sigma_standard.gif","crescent_strings_sigma_0p1.gif","crescent_strings_sigma_0p01.gif"):
+              (Path("animations")/name).unlink(missing_ok=True)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md animations results/animation_summary.json
+          git commit -m "Replace training GIFs with synchronized 11-second animation"
+          git push origin HEAD:main
