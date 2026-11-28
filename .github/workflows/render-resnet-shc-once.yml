@@ -1,4 +1,4 @@
-name: Render ResNet SHC animations
+name: Render ResNet SHC animations (fixed Matplotlib renderer)
 on:
   push:
     paths:

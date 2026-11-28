@@ -57,7 +57,7 @@ def render(job):
     for axis in (ax.xaxis,ax.yaxis,ax.zaxis):
         axis.pane.set_facecolor((.97,.98,.99,1)); axis._axinfo["grid"]["color"]=(.8,.85,.9,.25)
     ax.scatter([-1.5,1.5],[0,0],[1,1],c=["#638fa9","#ad819f"],marker="*",s=90,depthshade=False)
-    lines=Line3DCollection([],colors=colors,alpha=.55,linewidths=.85); ax.add_collection3d(lines)
+    lines=Line3DCollection([],colors=colors,alpha=.55,linewidths=.85); ax.add_collection3d(lines,autolim=False)
     pts=ax.scatter(X[:,0],X[:,1],np.ones(len(X)),c=colors,s=12,depthshade=False)
     title=ax.set_title("",fontsize=11); fig.subplots_adjust(left=.04,right=.95,bottom=.05,top=.9)
     frames=[]
