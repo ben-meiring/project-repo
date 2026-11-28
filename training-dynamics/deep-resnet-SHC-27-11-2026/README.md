@@ -66,15 +66,22 @@ A narrower peak in relative time alone is insufficient. The main next experiment
 - `output/optimization_strings_dense/`: original Adam training and trajectory rendering scripts, run metadata and animation timing. The baseline schedule reduces the LR to $2\times10^{-4}$ after update 8000.
 - `output/classification_2d/`: exact original training and test inputs and labels for both datasets, repackaged into compact NumPy archives (64 training and 16 test samples each).
 - `gd_analysis/`: original GD reproduction and tail-fitting scripts, with local relative file paths.
+- `shc_analysis.py`: consolidated reproduction driver for Adam/GD, initialization, width and depth sweeps, dense per-sample losses, SHC and optional 2RDMs/activation snapshots.
 - `figures/`, `animations/`: archived plots and original training GIFs.
 
 **Import status:** the input datasets, displayed figures, three crescent GIFs and training/analysis scripts are included. Large archived checkpoints, reference NTKs, the original combined blobs/crescents GIF and saved sweep arrays have not been transferred. Regenerate trajectories and GD losses with the scripts below.
 
 ```bash
 pip install -r requirements.txt
+python shc_analysis.py --dataset crescents --init-scale 1 --output runs/standard.npz
+python shc_analysis.py --dataset crescents --init-scale 0.1 --output runs/init_01.npz
+python shc_analysis.py --dataset crescents --init-scale 1e-6 --output runs/init_1e6.npz
+python shc_analysis.py --dataset crescents --optimizer gd --lr 1 --steps 350 --output runs/gd.npz
 python gd_analysis/retrain.py 1.0
 python gd_analysis/fit.py
 python output/optimization_strings_dense/train.py
 ```
 
 Run these commands from this project directory. The original rendering script expects the archived reference checkpoints for its verification step; code for every later sweep is not available.
+
+The consolidated driver was checked locally against the archived standard-initialization runs: all GD sample losses through update 350 matched exactly; the Adam mean loss through update 300 differed by at most $4.4\times10^{-16}$. The three-checkpoint SHC calculation recovered peaks at updates 130 (GD) and 206 (Adam). Later sweep settings can be varied from the command line; the consolidated code is a reconstruction, not a claim that every historical sweep script has been recovered. Use `--save-covariances` to write the 2RDMs, or `--record-every 10` to save activation trajectories every ten updates.
