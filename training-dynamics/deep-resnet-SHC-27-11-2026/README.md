@@ -24,7 +24,7 @@ A large SHC means that loss variation is concentrated in one or a few collective
 
 $$
 S\simeq\frac{N-1}{N^2}v_W^2\|\dot{\boldsymbol{\ell}}\|^4.
-$
+$$
 
 In this limit the SHC measures how fast the vector of sample losses is changing. We therefore expect a peak when the network learns a feature that rapidly reduces the loss, although a peak alone does not establish a phase transition.
 
