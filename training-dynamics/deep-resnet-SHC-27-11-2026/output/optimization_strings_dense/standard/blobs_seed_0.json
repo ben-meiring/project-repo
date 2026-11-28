@@ -1,0 +1,20 @@
+{
+  "regime": "standard",
+  "dataset": "blobs",
+  "seed": 0,
+  "initialization_scale": 1.0,
+  "steps": 15000,
+  "train_mse": 3.0738880314404896e-07,
+  "train_accuracy": 1.0,
+  "test_mse": 1.2195968301871715e-06,
+  "test_accuracy": 1.0,
+  "feature_learning": {
+    "A_relative_weight_change": 0.6228605238478749,
+    "fixed_probe_feature_relative_change": 0.5431128866891906,
+    "fixed_probe_feature_Gram_shape_change": 0.22873445642923873,
+    "NTK_relative_change": 0.8250199214060775,
+    "NTK_shape_change": 0.9275684507150629,
+    "initial_tangent_prediction_relative_error": 1.9375122172255095
+  },
+  "seconds": 46.90864562988281
+}
