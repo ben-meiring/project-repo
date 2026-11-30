@@ -33,7 +33,7 @@ initialized with \(U_k(0)=B_k(0)A_k(0)\) from the same \(\sigma=2\) initializati
 
 ![Single-class directly parameterized linear ResNet, 120,000 Adam updates](animations/k1_dlrn_120k.gif)
 
-These compact previews are re-rendered from the saved numerical trajectories: six sample paths, nine depth nodes, 17 variance measurements per profile, and 14 checkpoints spanning 0–120,000 updates. The variance curves use all 64 samples; the plotted log-variance values are quantized to 0.2 decades for the previews. The dashed orange line denotes \(V(\ell)/V(0)=1/4\). A black cross marks the common output target. Frame spacing is not proportional to training time. These are experimental Adam runs, whereas the learning identities below are derived for Euclidean gradient flow.
+These are the original full inference-trajectory animations from the 120,000-update experiments, showing all 64 samples at all 65 depth nodes, with fixed 3D camera and axes, logarithmic within-class variance profiles and training loss. The nonlinear GIF has 141 frames at 919 × 610 pixels; the DLRN GIF has 100 frames at 902 × 595 pixels. The dashed curve in the DLRN plot shows the corresponding nonlinear run. The black cross marks the common output target. Frame spacing is not proportional to training time. These are experimental Adam runs, whereas the learning identities below are derived for Euclidean gradient flow.
 
 | Adam updates | DLRN loss | DLRN quarter-variance depth (interpolated) |
 |---:|---:|---:|
