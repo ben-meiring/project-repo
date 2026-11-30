@@ -257,7 +257,7 @@ Define the covariance, variance and covariance volume,
 ```math
 \Sigma(\ell,\tau)=\langle\xi_i\xi_i^T\rangle_i,
 \qquad
-V=\operatorname{Tr}\Sigma,
+V=\mathrm{Tr}\Sigma,
 \qquad
 \boxed{\mathcal A=\sqrt{\det\Sigma}.}
 ```
@@ -281,16 +281,16 @@ Jacobi's identity gives
 ```math
 \begin{aligned}
 \partial_\ell\log\mathcal A
-&=\frac12\operatorname{Tr}(\Sigma^{-1}\partial_\ell\Sigma)\\
-&=\frac12\operatorname{Tr}(\Sigma^{-1}U_\ell\Sigma+U_\ell^T)\\
-&=\operatorname{Tr}U_\ell.
+&=\frac12\mathrm{Tr}(\Sigma^{-1}\partial_\ell\Sigma)\\
+&=\frac12\mathrm{Tr}(\Sigma^{-1}U_\ell\Sigma+U_\ell^T)\\
+&=\mathrm{Tr}U_\ell.
 \end{aligned}
 ```
 
 Therefore,
 
 ```math
-\boxed{\partial_\ell\log\mathcal A=\operatorname{Tr}U_\ell.}
+\boxed{\partial_\ell\log\mathcal A=\mathrm{Tr}U_\ell.}
 ```
 
 This is the local geometric contraction rate. Negative trace means volume contraction, although it does not require contraction in every direction.
@@ -340,8 +340,8 @@ In the second line we used $`\langle p_i\rangle_i=0`$; the bias update also vani
 We have $`\dot U_\ell=-C_\ell`$. Taking an optimization-time derivative of the geometric equation,
 
 ```math
-\partial_\tau\partial_\ell\log\mathcal A=\operatorname{Tr}\dot U_\ell
-=-\operatorname{Tr}C_\ell.
+\partial_\tau\partial_\ell\log\mathcal A=\mathrm{Tr}\dot U_\ell
+=-\mathrm{Tr}C_\ell.
 ```
 
 The output covariance satisfies
@@ -353,7 +353,7 @@ The output covariance satisfies
 Cyclicity of the trace therefore yields
 
 ```math
-\operatorname{Tr}C_\ell=\operatorname{Tr}\Sigma_1=V(1,\tau).
+\mathrm{Tr}C_\ell=\mathrm{Tr}\Sigma_1=V(1,\tau).
 ```
 
 The second central learning law is
@@ -374,7 +374,7 @@ The two bulk learning laws are governed by the same matrix:
 \boxed{
 \begin{aligned}
 \partial_\tau\partial_\ell W&=\|C_\ell\|_F^2,\\
-\partial_\tau\partial_\ell\log\mathcal A&=-\operatorname{Tr}C_\ell,\\
+\partial_\tau\partial_\ell\log\mathcal A&=-\mathrm{Tr}C_\ell,\\
 C_\ell&=M_\ell^TM_\ell\Sigma_\ell.
 \end{aligned}
 }
@@ -421,7 +421,7 @@ The entire change in the class-volume profile is determined by the history of th
 In $`d`$ activation dimensions, matrix Cauchy–Schwarz gives
 
 ```math
-(\operatorname{Tr}C_\ell)^2=\langle I,C_\ell\rangle_F^2
+(\mathrm{Tr}C_\ell)^2=\langle I,C_\ell\rangle_F^2
 \leq d\|C_\ell\|_F^2.
 ```
 
@@ -441,7 +441,7 @@ The exact orthogonal decomposition into the identity direction and trace-free di
 \boxed{
 \partial_\tau\partial_\ell W
 =\frac1d\left(\partial_\tau\partial_\ell\log\mathcal A\right)^2
-+\left\|C_\ell-\frac{\operatorname{Tr}C_\ell}{d}I\right\|_F^2.
++\left\|C_\ell-\frac{\mathrm{Tr}C_\ell}{d}I\right\|_F^2.
 }
 ```
 
@@ -542,8 +542,8 @@ Within a sufficiently localized class, the relative dynamics are approximately l
 where
 
 ```math
-D_\ell=\operatorname{diag}\left[
-\operatorname{sech}^2(A_\ell\mu+b_\ell)
+D_\ell=\mathrm{diag}\left[
+\mathrm{sech}^2(A_\ell\mu+b_\ell)
 \right].
 ```
 
@@ -599,7 +599,7 @@ Our two laws generalize to
 \partial_\tau\partial_\ell W
 &=\langle C_\ell,\mathcal P_\ell(C_\ell)\rangle_F,\\
 \partial_\tau\partial_\ell\log\mathcal A
-&=-\operatorname{Tr}\mathcal P_\ell(C_\ell).
+&=-\mathrm{Tr}\mathcal P_\ell(C_\ell).
 \end{aligned}
 }
 ```
