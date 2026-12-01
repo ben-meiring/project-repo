@@ -4,6 +4,8 @@
 
 We want to understand how training shapes the inference-time dynamics of residual networks. In particular, can gradient descent explain why later layers sometimes act as iterative refinements of the prediction?
 
+This investigation is motivated by Jastrzębski et al. (2018), [Residual Connections Encourage Iterative Inference](https://arxiv.org/abs/1710.04773), particularly their analysis of layerwise loss reduction in Section 3. The Hamiltonian identities below develop this idea within our continuous-depth gradient-flow formalism.
+
 ### 1. General residual networks
 
 Consider a continuous-depth residual network with independently trainable parameter fields and an arbitrary differentiable velocity field:
@@ -280,3 +282,7 @@ Whenever the final velocity-weight norms grow during training, extending inferen
 This is an exact boundary relation for gradient flow and infinitesimal inference extension. At intermediate depths the canonical momentum contains the downstream propagation and need not coincide with the negative gradient of the local loss. The result does not yet establish monotonic growth of the velocity-weight norms, improved test performance, or a benefit from repeated finite residual blocks.
 
 These are natural next questions: when does the Hamiltonian remain positive in later layers, and to what extent does its sign predict successful inference-time layer repetition?
+
+## References
+
+- Jastrzębski, S., Arpit, D., Ballas, N., Verma, V., Che, T., & Bengio, Y. (2018). *Residual Connections Encourage Iterative Inference*. International Conference on Learning Representations (ICLR). [arXiv:1710.04773](https://arxiv.org/abs/1710.04773) (first posted 2017).
