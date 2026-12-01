@@ -4,7 +4,7 @@
 
 We want to understand how training shapes the inference-time dynamics of residual networks. In particular, can gradient descent explain why later layers sometimes act as iterative refinements of the prediction?
 
-This investigation is motivated by Jastrzębski et al. (2018), [Residual Connections Encourage Iterative Inference](https://arxiv.org/pdf/1710.04773), particularly their analysis of layerwise loss reduction in Section 3. The Hamiltonian identities below develop this idea within our continuous-depth gradient-flow formalism.
+This investigation is motivated by Jastrzębski et al. (2018), [Residual Connections Encourage Iterative Inference](https://arxiv.org/abs/1710.04773) ([PDF](https://arxiv.org/pdf/1710.04773)), particularly their analysis of layerwise loss reduction in Section 3. The Hamiltonian identities below develop this idea within our continuous-depth gradient-flow formalism.
 
 ### 1. General residual networks
 
@@ -210,7 +210,7 @@ Each neuron's contribution to the Hamiltonian determines the growth rate of its 
 
 ### 4. Connection to iterative inference
 
-A motivation is the observation of layerwise iterative refinement in [Residual Connections Encourage Iterative Inference](https://arxiv.org/pdf/1710.04773) (Jastrzębski et al.). In our continuous-depth setting, evaluate the same differentiable endpoint loss at intermediate depths, defining
+A motivation is the observation of layerwise iterative refinement in [Residual Connections Encourage Iterative Inference](https://arxiv.org/abs/1710.04773) ([PDF](https://arxiv.org/pdf/1710.04773)) (Jastrzębski et al.). In our continuous-depth setting, evaluate the same differentiable endpoint loss at intermediate depths, defining
 
 ```math
 \mathcal L_\ell(\tau)=\langle L_i(h_i(\ell,\tau))\rangle_i.
@@ -285,4 +285,4 @@ These are natural next questions: when does the Hamiltonian remain positive in l
 
 ## References
 
-- Jastrzębski, S., Arpit, D., Ballas, N., Verma, V., Che, T., & Bengio, Y. (2018). *Residual Connections Encourage Iterative Inference*. International Conference on Learning Representations (ICLR). [arXiv:1710.04773](https://arxiv.org/pdf/1710.04773) (first posted 2017).
+- Jastrzębski, S., Arpit, D., Ballas, N., Verma, V., Che, T., & Bengio, Y. (2018). *Residual Connections Encourage Iterative Inference*. International Conference on Learning Representations (ICLR). [arXiv:1710.04773](https://arxiv.org/abs/1710.04773) · [PDF](https://arxiv.org/pdf/1710.04773) (first posted 2017).
