@@ -650,3 +650,520 @@ The central result is that the parameterization mediates the conversion of learn
 
 The immediate research tasks are to test the volume-front prediction under full-batch gradient flow (rather than Adam), compare it with the variance front in the anisotropic two-dimensional system, and measure how the eigenstructure of $`\mathcal P_\ell`$ and the evolving activation pattern determine the relative efficiency of earlier versus later layers. The observed backwards movement of a contraction threshold should be distinguished from genuine migration of the learning density.
 
+
+
+---
+
+## Research notes — 30 November 2026
+
+### 1. Exact learning dynamics of a directly parameterized DLRN
+
+We specialize to a single-class regression problem with a common target at the origin. The purpose is to isolate the contraction of an activation-space region from the more complicated problem of separating classes.
+
+Let the forward equation be
+
+```math
+\boxed{\partial_\ell h_i=U_\ell(\tau)h_i,}
+```
+
+where $`U_\ell\in\mathbb R^{d\times d}`$ is an independently trainable matrix at each depth. In the discrete network with $`L`$ residual blocks, the corresponding update is
+
+```math
+h_i^{(k+1)}=\left(I_d+\frac{U_k}{L}\right)h_i^{(k)}.
+```
+
+Thus $`U_\ell`$ is both the trainable weight matrix and the local velocity gradient in activation space:
+
+```math
+f_\ell(h)=U_\ell h,\qquad D_h f_\ell=U_\ell.
+```
+
+The distinction from the factorized model is important: here gradient flow acts directly on $`U_\ell`$, not on two matrices whose product defines $`U_\ell`$. We use the continuous-depth Euclidean gradient-flow convention of the preceding notes, without explicit regularization or weight sharing.
+
+Assume centered inputs $`\langle x_i\rangle_i=0`$. The loss and covariance are
+
+```math
+\mathcal L(\tau)=\frac12\langle\|h_i(1,\tau)\|^2\rangle_i,
+\qquad
+\Sigma_\ell=\langle h_i(\ell,\tau)h_i(\ell,\tau)^T\rangle_i.
+```
+
+Define $`V(\ell,\tau)=\mathrm{Tr}\,\Sigma_\ell`$, so $`2\mathcal L=V(1,\tau)`$.
+
+#### 1.1 Hamiltonian and gradient flow
+
+The Hamiltonian is
+
+```math
+\mathcal H_i=p_i^T U_\ell h_i.
+```
+
+As in the preceding notes, the forward, adjoint and gradient-flow equations are
+
+```math
+\boxed{
+\begin{aligned}
+\partial_\ell h_i&=U_\ell h_i,\\
+\partial_\ell p_i&=-U_\ell^T p_i,\\
+\partial_\tau U_\ell&=\langle p_i h_i^T\rangle_i.
+\end{aligned}
+}
+```
+
+The boundary conditions are
+
+```math
+h_i(0,\tau)=x_i,\qquad p_i(1,\tau)=-h_i(1,\tau).
+```
+
+Define the downstream propagator
+
+```math
+M_\ell=\frac{\partial h_i(1,\tau)}{\partial h_i(\ell,\tau)}.
+```
+
+Because the forward dynamics are linear, the propagator is independent of the sample. In particular,
+
+```math
+h_i(1)=M_\ell h_i(\ell),\qquad
+p_i(\ell)=-M_\ell^T h_i(1).
+```
+
+Substitution into gradient flow gives
+
+```math
+\boxed{\partial_\tau U_\ell=-M_\ell^TM_\ell\Sigma_\ell.}
+```
+
+This equation holds for arbitrary initialization, including noncommuting matrices at different depths.
+
+### 2. The material-volume learning law (arbitrary initialization)
+
+The area we want to study here is not necessarily the area of a covariance ellipse. We can draw an arbitrary ball around a patch of activation space at a chosen depth and transport the entire ball forwards or backwards through the network.
+
+#### 2.1 A conserved canonical pairing
+
+Consider $`p_i^T h_i`$ at fixed training time. Using the forward and adjoint equations,
+
+```math
+\begin{aligned}
+\partial_\ell(p_i^T h_i)
+&=(\partial_\ell p_i)^Th_i+p_i^T\partial_\ell h_i\\
+&=-p_i^TU_\ell h_i+p_i^TU_\ell h_i\\
+&=0.
+\end{aligned}
+```
+
+The pairing is conserved along depth for every sample, and its value is determined by the output boundary condition:
+
+```math
+\boxed{p_i(\ell)^T h_i(\ell)=-\|h_i(1)\|^2.}
+```
+
+Taking the trace of the gradient-flow equation now gives
+
+```math
+\begin{aligned}
+\partial_\tau\mathrm{Tr}\,U_\ell
+&=\langle\mathrm{Tr}(p_i h_i^T)\rangle_i\\
+&=\langle p_i^T h_i\rangle_i\\
+&=-\langle\|h_i(1)\|^2\rangle_i.
+\end{aligned}
+```
+
+Hence
+
+```math
+\boxed{\partial_\tau\mathrm{Tr}\,U_\ell=-2\mathcal L(\tau).}
+```
+
+The right-hand side is independent of depth. No solution for the weights, small-initialization expansion or simultaneous diagonalization was needed.
+
+An equivalent matrix argument is instructive. Since $`\Sigma_1=M_\ell\Sigma_\ell M_\ell^T`$ and the continuous-depth propagator is invertible,
+
+```math
+\dot U_\ell=-M_\ell^T\Sigma_1 M_\ell^{-T}.
+```
+
+The update matrices are therefore similar to $`-\Sigma_1`$. Their eigenvalues are identical at every depth, although their eigenvectors and Frobenius norms need not be.
+
+#### 2.2 Transport of an arbitrary ball
+
+Fix a depth $`\ell_0`$ and a region $`\Omega_{\ell_0}`$ of positive finite volume in activation space. For each training time, transport this region to depth $`\ell`$ by the forward or inverse network flow, and denote its volume by $`\mathcal V(\ell,\tau)`$.
+
+Over an infinitesimal forward depth interval,
+
+```math
+h(\ell+d\ell)=(I_d+U_\ell\,d\ell)h(\ell)+o(d\ell).
+```
+
+Every point undergoes the same linear transformation. Consequently,
+
+```math
+\frac{\mathcal V(\ell+d\ell,\tau)}{\mathcal V(\ell,\tau)}
+=1+\mathrm{Tr}\,U_\ell\,d\ell+o(d\ell).
+```
+
+Thus
+
+```math
+\boxed{\partial_\ell\log\mathcal V=\mathrm{Tr}\,U_\ell.}
+```
+
+Equivalently, if $`J_{\ell,\ell_0}`$ is the propagator between the two depths, then
+
+```math
+\mathcal V(\ell,\tau)
+=\mathcal V(\ell_0,\tau)\det J_{\ell,\ell_0}(\tau),
+\qquad
+\det J_{\ell,\ell_0}
+=\exp\left(\int_{\ell_0}^{\ell}\mathrm{Tr}\,U_u\,du\right).
+```
+
+The determinant is positive for a continuous linear flow. This calculation is exact for a finite ball, not merely an infinitesimal one: the velocity gradient is constant in activation space at fixed depth and training time.
+
+#### 2.3 Combine the geometric and learning equations
+
+Combining the two preceding boxed equations gives the central result,
+
+```math
+\boxed{
+\partial_\tau\partial_\ell\log\mathcal V(\ell,\tau)
+=-2\mathcal L(\tau).
+}
+```
+
+Define the accumulated contraction
+
+```math
+Q(\tau)=2\int_0^\tau\mathcal L(s)\,ds
+=\int_0^\tau V(1,s)\,ds.
+```
+
+Then
+
+```math
+\boxed{\mathrm{Tr}\,U_\ell(\tau)
+=\mathrm{Tr}\,U_\ell(0)-Q(\tau).}
+```
+
+Every layer strengthens its local logarithmic volume contraction at exactly the same rate, even if its initial contraction rate differs from that of its neighbors.
+
+Keeping the volume of the reference region at $`\ell_0`$ fixed during training, integration gives
+
+```math
+\boxed{
+\frac{\mathcal V(\ell,\tau)}{\mathcal V(\ell,0)}
+=\exp[-(\ell-\ell_0)Q(\tau)].
+}
+```
+
+Two choices of reference depth are particularly useful:
+
+- A fixed ball drawn at the input, $`\ell_0=0`$, contracts during training:
+
+```math
+\frac{\mathcal V(\ell,\tau)}{\mathcal V(\ell,0)}
+=\exp[-\ell Q(\tau)].
+```
+
+- A fixed ball drawn around the target at the output, $`\ell_0=1`$, expands when propagated backwards:
+
+```math
+\boxed{
+\frac{\mathcal V(\ell,\tau)}{\mathcal V(\ell,0)}
+=\exp[(1-\ell)Q(\tau)].
+}
+```
+
+In either case the entire relative volume profile is determined by the boundary loss history, regardless of the shape, location or size of the reference region and regardless of the initial weight matrices. The absolute profile also depends on its initial value.
+
+#### 2.4 Connection to the covariance volume
+
+The covariance ellipse studied in the previous notes is one example of a material region. For full-rank input covariance,
+
+```math
+\mathcal A(\ell,\tau)=\sqrt{\det\Sigma_\ell},
+\qquad
+\partial_\ell\Sigma_\ell=U_\ell\Sigma_\ell+\Sigma_\ell U_\ell^T.
+```
+
+Jacobi's identity gives
+
+```math
+\partial_\ell\log\mathcal A
+=\frac12\mathrm{Tr}(\Sigma_\ell^{-1}\partial_\ell\Sigma_\ell)
+=\mathrm{Tr}\,U_\ell.
+```
+
+Since the input covariance is fixed, the same learning law applies:
+
+```math
+\boxed{
+\frac{\mathcal A(\ell,\tau)}{\mathcal A(\ell,0)}
+=\left[
+\frac{\mathcal A(1,\tau)}{\mathcal A(1,0)}
+\right]^\ell
+=\exp[-\ell Q(\tau)].
+}
+```
+
+In two dimensions $`\mathcal A`$ is proportional to the area of the covariance ellipse; in arbitrary dimensions it is proportional to its volume. Full rank is needed for the logarithm of this covariance observable, but not for the material-volume law of a full-dimensional ball.
+
+### 3. Exact matrix solution at identity initialization
+
+The preceding volume law does not determine the boundary loss itself. We can also solve for the loss, the weights and the entire activation profile at identity initialization.
+
+Initially,
+
+```math
+U_\ell(0)=0,\qquad M_\ell(0)=I_d,\qquad
+\Sigma_\ell(0)=\Sigma_0.
+```
+
+Therefore every layer receives the same initial update,
+
+```math
+\dot U_\ell(0)=-\Sigma_0.
+```
+
+#### 3.1 Constructing an invariant family
+
+Consider the family in which all $`U_\ell=U(\tau)`$ are depth-independent, symmetric and commute with the input covariance. We are not imposing weight sharing or requiring a diagonal architecture: we will show that this family is preserved by the original equations and contains the initial condition.
+
+At fixed training time, the forward and downstream propagators in this family are
+
+```math
+h_i(\ell)=e^{\ell U}x_i,\qquad
+M_\ell=e^{(1-\ell)U},
+```
+
+and symmetry gives
+
+```math
+\Sigma_\ell=e^{\ell U}\Sigma_0e^{\ell U}.
+```
+
+Substitution into the exact gradient-flow equation gives
+
+```math
+\begin{aligned}
+\dot U_\ell
+&=-e^{2(1-\ell)U}e^{\ell U}\Sigma_0e^{\ell U}\\
+&=-\Sigma_0e^{2U}.
+\end{aligned}
+```
+
+The depth dependence cancels. Moreover, the right-hand side is symmetric and commutes with $`\Sigma_0`$ and $`U`$. Thus the vector field is tangent to this family; by uniqueness of the regular gradient-flow solution, identity-initialized weights remain in it.
+
+Only the symmetric input covariance needs to be diagonalizable. In its orthonormal eigenbasis the weight matrices remain diagonal dynamically, and in a generic coordinate basis they need not be diagonal.
+
+#### 3.2 Integrating the matrix equation
+
+We have reduced the problem to
+
+```math
+\dot U=-\Sigma_0e^{2U}.
+```
+
+Since $`U`$ and $`\dot U`$ commute,
+
+```math
+\partial_\tau e^{-2U}=-2e^{-2U}\dot U=2\Sigma_0.
+```
+
+Integrating from the identity-initialized network,
+
+```math
+e^{-2U}=I_d+2\tau\Sigma_0.
+```
+
+Taking the matrix logarithm yields
+
+```math
+\boxed{U_\ell(\tau)=-\frac12\log(I_d+2\tau\Sigma_0).}
+```
+
+The entire weight evolution is determined by the input covariance. No isotropy assumption is required, and the result holds in arbitrary activation dimension.
+
+For finite training times this is also the limit of small nonzero direct-matrix initialization, by continuous dependence on the initial conditions. This statement concerns the directly parameterized DLRN; setting both factors of a factorized residual branch to zero would instead eliminate their learning gradients.
+
+#### 3.3 Extension to commuting nonzero initialization
+
+If all initial matrices $`U_\ell(0)`$ are symmetric and mutually commuting with each other and $`\Sigma_0`$, the same argument works even when they vary with depth. Writing
+
+```math
+\Sigma_1(0)=
+\Sigma_0\exp\left(2\int_0^1 U_u(0)\,du\right),
+```
+
+the exact solution is
+
+```math
+\boxed{
+U_\ell(\tau)=U_\ell(0)-\frac12\log(I_d+2\tau\Sigma_1(0)).
+}
+```
+
+The additive change is uniform through depth, rather than the weights themselves necessarily being equal. For arbitrary noncommuting initialization this explicit matrix solution is not available from the same argument, but the material-volume law in Section 2 remains exact.
+
+### 4. Predicting the internal geometry from the data
+
+For identity initialization the forward solution is
+
+```math
+\boxed{
+h_i(\ell,\tau)=(I_d+2\tau\Sigma_0)^{-\ell/2}x_i.
+}
+```
+
+Consequently,
+
+```math
+\boxed{
+\Sigma(\ell,\tau)=\Sigma_0(I_d+2\tau\Sigma_0)^{-\ell}.
+}
+```
+
+Let $`\lambda_a`$ be the eigenvalues of $`\Sigma_0`$. The predicted variance and boundary loss are
+
+```math
+\boxed{
+\begin{aligned}
+V(\ell,\tau)&=\sum_{a=1}^d\lambda_a(1+2\tau\lambda_a)^{-\ell},\\
+\mathcal L(\tau)&=\frac12\sum_{a=1}^d\frac{\lambda_a}{1+2\tau\lambda_a}.
+\end{aligned}
+}
+```
+
+The integrated loss has a particularly simple form:
+
+```math
+Q(\tau)=\frac12\sum_{a=1}^d\log(1+2\tau\lambda_a).
+```
+
+Substituting this into the general material-volume law gives a prediction using only the input covariance eigenvalues. For a fixed region transported from the input,
+
+```math
+\boxed{
+\frac{\mathcal V(\ell,\tau)}{\mathcal V(0)}
+=\prod_{a=1}^d(1+2\tau\lambda_a)^{-\ell/2}.
+}
+```
+
+For a fixed ball at the output propagated backwards,
+
+```math
+\boxed{
+\frac{\mathcal V(\ell,\tau)}{\mathcal V(1)}
+=\prod_{a=1}^d(1+2\tau\lambda_a)^{(1-\ell)/2}.
+}
+```
+
+For full-rank covariance, the late-time scalings are therefore
+
+```math
+\mathcal L(\tau)\sim\frac{d}{4\tau},\qquad
+\mathcal V_{\rm forward}(\ell,\tau)\propto\tau^{-d\ell/2},
+\qquad
+\mathcal V_{\rm backward}(\ell,\tau)\propto\tau^{d(1-\ell)/2}.
+```
+
+These results determine volumes without requiring that the transported ball remain spherical. The individual semiaxes are rescaled by the corresponding factors $`(1+2\tau\lambda_a)^{-\ell/2}`$ in forward propagation from the input, or $`(1+2\tau\lambda_a)^{(1-\ell)/2}`$ in backward propagation from the output.
+
+For completeness, the participation-ratio effective dimension of the activation covariance is
+
+```math
+d_{\rm eff}(\ell,\tau)
+=
+\frac{\left[\sum_a\lambda_a(1+2\tau\lambda_a)^{-\ell}\right]^2}
+{\sum_a\lambda_a^2(1+2\tau\lambda_a)^{-2\ell}}.
+```
+
+This is a measure of anisotropy, not the Hausdorff dimension of a transported region. Finite-time continuous linear propagation is invertible.
+
+### 5. Interpretation: an apparent backward-moving contraction front
+
+At identity initialization, each eigenmode has a local fractional contraction rate independent of depth,
+
+```math
+u_a(\tau)=-\frac12\log(1+2\tau\lambda_a).
+```
+
+Nevertheless, the magnitude of its depth velocity is proportional to the current activation magnitude,
+
+```math
+|\partial_\ell h_{i,a}|=|u_a|\,e^{\ell u_a}|x_{i,a}|.
+```
+
+Earlier layers act on larger fluctuations, whereas later layers act on fluctuations that have already contracted. As training strengthens the contraction rate uniformly, the depth required to reach a prescribed contraction threshold moves towards the input. This gives the appearance of a propagating contraction front without requiring migration of weight updates or exhaustion of the upper layers.
+
+For example, define a volume front by requiring a contraction by a factor $`q>1`$ relative to the initialized volume at that depth. The arbitrary-initialization law gives
+
+```math
+\frac{\mathcal V(\ell_*,\tau)}{\mathcal V(\ell_*,0)}
+=\frac1q
+\quad\Longrightarrow\quad
+\boxed{\ell_*=\frac{\log q}{Q(\tau)}.}
+```
+
+This applies after the threshold has first been reached somewhere in the network. A radius front based on RMS variance instead satisfies
+
+```math
+V(\ell_*,\tau)=\epsilon^2 V(0).
+```
+
+For identity initialization and an unrestricted matrix network the latter is predicted by the eigenvalue sum in Section 4, not by identifying variance and volume.
+
+### 6. Connection to the accumulated work
+
+Recall the previous day's exact gradient-flow work identity,
+
+```math
+\partial_\tau\partial_\ell W
+=\|\dot U_\ell\|_F^2,\qquad
+W(1,\tau)=\mathcal L(0)-\mathcal L(\tau).
+```
+
+The material-volume law can therefore also be written as
+
+```math
+\boxed{
+\partial_\tau\partial_\ell\log\mathcal V
+=-2[\mathcal L(0)-W(1,\tau)].
+}
+```
+
+Differentiating once more in training time,
+
+```math
+\boxed{
+\partial_\tau^2\partial_\ell\log\mathcal V
+=2\partial_\tau W(1,\tau).
+}
+```
+
+The local trace and norm relation yields
+
+```math
+\boxed{
+\partial_\tau\partial_\ell W
+\geq \frac1d
+\left(\partial_\tau\partial_\ell\log\mathcal V\right)^2.
+}
+```
+
+One can integrate this bound while retaining the full time dependence of the work rate. For a fixed reference region at the input,
+
+```math
+\left|\log\frac{\mathcal V(\ell,\tau)}{\mathcal V(\ell,0)}\right|
+\leq
+\sqrt{d\ell}\int_0^\tau
+\sqrt{\partial_s W(\ell,s)}\,ds.
+```
+
+In the scalar directly parameterized DLRN the spatial Cauchy–Schwarz inequality is saturated, since $`\dot U_\ell=-V(1,\tau)`$ is uniform across depth and has fixed sign. Applying another Cauchy–Schwarz inequality over time would give the older, weaker bound proportional to $`\sqrt{\tau W}`$ and discard the slowdown of the learning dynamics.
+
+The material-volume law itself is stronger: it is an equality, valid at arbitrary initialization without an inequality or an explicit solution of the matrix equations.
+
+All continuum equalities above use independently trainable direct matrices, common zero targets, a linear velocity field and Euclidean gradient flow. At finite residual depth, the exact volume multiplier of a block is $`|\det(I_d+U_k/L)|`$; the continuum law uses its infinitesimal limit rather than treating a discrete GD step or Adam as exact gradient flow.
