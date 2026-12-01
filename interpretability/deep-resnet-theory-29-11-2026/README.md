@@ -1549,15 +1549,7 @@ Similarly, differentiating the second stationarity condition gives
 \end{aligned}
 ```
 
-Dividing by the positive, depth-independent weight-decay coefficient #### 8.2 Equilibrium equations for the affine system with weight decay
-
-For $`\gamma>0`$ at a stationary point, write $`G_\ell=\langle p_i h_i^T\rangle_i`$. Then $`G_\ell=\gamma U_\ell`$ and $`\bar p_\ell=\gamma c_\ell`$. The forward and adjoint equations imply
-
-```math
-\partial_\ell G_\ell=-U_\ell^TG_\ell+G_\ell U_\ell^T+\bar p_\ell c_\ell^T.
-```
-
-\gamma`$ gives
+Dividing by the positive, depth-independent weight-decay coefficient $`\gamma`$ gives
 
 ```math
 \boxed{
@@ -1579,64 +1571,7 @@ Taking the trace of the first equilibrium equation eliminates the commutator exa
 \end{aligned}
 ```
 
-Using the material-volume identity #### 8.2 Equilibrium equations for the affine system with weight decay
-
-For $`\gamma>0`$ at a stationary point, write $`G_\ell=\langle p_i h_i^T\rangle_i`$. Then $`G_\ell=\gamma U_\ell`$ and $`\bar p_\ell=\gamma c_\ell`$. The forward and adjoint equations imply
-
-```math
-\partial_\ell G_\ell=-U_\ell^TG_\ell+G_\ell U_\ell^T+\bar p_\ell c_\ell^T.
-```
-
-To see the reduction explicitly, differentiate the first stationarity condition and use the forward and adjoint equations:
-
-```math
-\begin{aligned}
-\gamma\partial_\ell U_\ell
-&=\left\langle
-(\partial_\ell p_i)h_i^T+p_i(\partial_\ell h_i)^T
-\right\rangle_i\\
-&=\left\langle
--U_\ell^Tp_i h_i^T+p_i(U_\ell h_i+c_\ell)^T
-\right\rangle_i\\
-&=-U_\ell^T\langle p_i h_i^T\rangle_i
-+\langle p_i h_i^T\rangle_i U_\ell^T
-+\langle p_i\rangle_i c_\ell^T\\
-&=-\gamma U_\ell^TU_\ell+\gamma U_\ell U_\ell^T
-+\gamma c_\ell c_\ell^T.
-\end{aligned}
-```
-
-Similarly, differentiating the second stationarity condition gives
-
-```math
-\begin{aligned}
-\gamma\partial_\ell c_\ell
-&=\langle\partial_\ell p_i\rangle_i\\
-&=-U_\ell^T\langle p_i\rangle_i\\
-&=-\gamma U_\ell^Tc_\ell.
-\end{aligned}
-```
-
-Dividing by the positive, depth-independent weight-decay coefficient #### 8.2 Equilibrium equations for the affine system with weight decay
-
-For $`\gamma>0`$ at a stationary point, write $`G_\ell=\langle p_i h_i^T\rangle_i`$. Then $`G_\ell=\gamma U_\ell`$ and $`\bar p_\ell=\gamma c_\ell`$. The forward and adjoint equations imply
-
-```math
-\partial_\ell G_\ell=-U_\ell^TG_\ell+G_\ell U_\ell^T+\bar p_\ell c_\ell^T.
-```
-
-\gamma`$ gives
-
-```math
-\boxed{
-\begin{aligned}
-\partial_\ell U_\ell&=[U_\ell,U_\ell^T]+c_\ell c_\ell^T,\\
-\partial_\ell c_\ell&=-U_\ell^Tc_\ell.
-\end{aligned}
-}
-```
-
-\partial_\ell\log\mathcal V=\mathrm{Tr}\,U_\ell`$, we recover
+Using the material-volume identity $`\partial_\ell\log\mathcal V=\mathrm{Tr}\,U_\ell`$, we recover
 
 ```math
 \boxed{
@@ -1644,118 +1579,6 @@ For $`\gamma>0`$ at a stationary point, write $`G_\ell=\langle p_i h_i^T\rangle_
 }
 ```
 
-This is exact in arbitrary activation dimension at any stationary point with the same positive, constant weight decay on both #### 8.2 Equilibrium equations for the affine system with weight decay
+This is exact in arbitrary activation dimension at any stationary point with the same positive, constant weight decay on both $`U_\ell`$ and $`c_\ell`$. No centering, diagonalization or commuting-matrix assumption is needed. The curvature refers to depth, not position within activation space; for an affine network the fractional volume change through depth is the same for every material region.
 
-For $`\gamma>0`$ at a stationary point, write $`G_\ell=\langle p_i h_i^T\rangle_i`$. Then $`G_\ell=\gamma U_\ell`$ and $`\bar p_\ell=\gamma c_\ell`$. The forward and adjoint equations imply
-
-```math
-\partial_\ell G_\ell=-U_\ell^TG_\ell+G_\ell U_\ell^T+\bar p_\ell c_\ell^T.
-```
-
-To see the reduction explicitly, differentiate the first stationarity condition and use the forward and adjoint equations:
-
-```math
-\begin{aligned}
-\gamma\partial_\ell U_\ell
-&=\left\langle
-(\partial_\ell p_i)h_i^T+p_i(\partial_\ell h_i)^T
-\right\rangle_i\\
-&=\left\langle
--U_\ell^Tp_i h_i^T+p_i(U_\ell h_i+c_\ell)^T
-\right\rangle_i\\
-&=-U_\ell^T\langle p_i h_i^T\rangle_i
-+\langle p_i h_i^T\rangle_i U_\ell^T
-+\langle p_i\rangle_i c_\ell^T\\
-&=-\gamma U_\ell^TU_\ell+\gamma U_\ell U_\ell^T
-+\gamma c_\ell c_\ell^T.
-\end{aligned}
-```
-
-Similarly, differentiating the second stationarity condition gives
-
-```math
-\begin{aligned}
-\gamma\partial_\ell c_\ell
-&=\langle\partial_\ell p_i\rangle_i\\
-&=-U_\ell^T\langle p_i\rangle_i\\
-&=-\gamma U_\ell^Tc_\ell.
-\end{aligned}
-```
-
-Dividing by the positive, depth-independent weight-decay coefficient #### 8.2 Equilibrium equations for the affine system with weight decay
-
-For $`\gamma>0`$ at a stationary point, write $`G_\ell=\langle p_i h_i^T\rangle_i`$. Then $`G_\ell=\gamma U_\ell`$ and $`\bar p_\ell=\gamma c_\ell`$. The forward and adjoint equations imply
-
-```math
-\partial_\ell G_\ell=-U_\ell^TG_\ell+G_\ell U_\ell^T+\bar p_\ell c_\ell^T.
-```
-
-\gamma`$ gives
-
-```math
-\boxed{
-\begin{aligned}
-\partial_\ell U_\ell&=[U_\ell,U_\ell^T]+c_\ell c_\ell^T,\\
-\partial_\ell c_\ell&=-U_\ell^Tc_\ell.
-\end{aligned}
-}
-```
-
-U_\ell`$ and #### 8.2 Equilibrium equations for the affine system with weight decay
-
-For $`\gamma>0`$ at a stationary point, write $`G_\ell=\langle p_i h_i^T\rangle_i`$. Then $`G_\ell=\gamma U_\ell`$ and $`\bar p_\ell=\gamma c_\ell`$. The forward and adjoint equations imply
-
-```math
-\partial_\ell G_\ell=-U_\ell^TG_\ell+G_\ell U_\ell^T+\bar p_\ell c_\ell^T.
-```
-
-To see the reduction explicitly, differentiate the first stationarity condition and use the forward and adjoint equations:
-
-```math
-\begin{aligned}
-\gamma\partial_\ell U_\ell
-&=\left\langle
-(\partial_\ell p_i)h_i^T+p_i(\partial_\ell h_i)^T
-\right\rangle_i\\
-&=\left\langle
--U_\ell^Tp_i h_i^T+p_i(U_\ell h_i+c_\ell)^T
-\right\rangle_i\\
-&=-U_\ell^T\langle p_i h_i^T\rangle_i
-+\langle p_i h_i^T\rangle_i U_\ell^T
-+\langle p_i\rangle_i c_\ell^T\\
-&=-\gamma U_\ell^TU_\ell+\gamma U_\ell U_\ell^T
-+\gamma c_\ell c_\ell^T.
-\end{aligned}
-```
-
-Similarly, differentiating the second stationarity condition gives
-
-```math
-\begin{aligned}
-\gamma\partial_\ell c_\ell
-&=\langle\partial_\ell p_i\rangle_i\\
-&=-U_\ell^T\langle p_i\rangle_i\\
-&=-\gamma U_\ell^Tc_\ell.
-\end{aligned}
-```
-
-Dividing by the positive, depth-independent weight-decay coefficient #### 8.2 Equilibrium equations for the affine system with weight decay
-
-For $`\gamma>0`$ at a stationary point, write $`G_\ell=\langle p_i h_i^T\rangle_i`$. Then $`G_\ell=\gamma U_\ell`$ and $`\bar p_\ell=\gamma c_\ell`$. The forward and adjoint equations imply
-
-```math
-\partial_\ell G_\ell=-U_\ell^TG_\ell+G_\ell U_\ell^T+\bar p_\ell c_\ell^T.
-```
-
-\gamma`$ gives
-
-```math
-\boxed{
-\begin{aligned}
-\partial_\ell U_\ell&=[U_\ell,U_\ell^T]+c_\ell c_\ell^T,\\
-\partial_\ell c_\ell&=-U_\ell^Tc_\ell.
-\end{aligned}
-}
-```
-
-c_\ell`$. No centering, diagonalization or commuting-matrix assumption is needed. The curvature refers to depth, not position within activation space; for an affine network the fractional volume change through depth is the same for every material region. The boundary data must still satisfy the endpoint supervision, covariance and stationarity conditions above. These are exact necessary equilibrium equations; convergence and a general explicit solution of the coupled affine system have not yet been established. The zero-target Lambert W solution is our solved reference case.
+The boundary data must still satisfy the endpoint supervision, covariance and stationarity conditions above. These are exact necessary equilibrium equations; convergence and a general explicit solution of the coupled affine system have not yet been established. The zero-target Lambert W solution is our solved reference case.
