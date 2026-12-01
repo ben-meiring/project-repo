@@ -1167,3 +1167,367 @@ In the scalar directly parameterized DLRN the spatial Cauchy–Schwarz inequalit
 The material-volume law itself is stronger: it is an equality, valid at arbitrary initialization without an inequality or an explicit solution of the matrix equations.
 
 All continuum equalities above use independently trainable direct matrices, common zero targets, a linear velocity field and Euclidean gradient flow. At finite residual depth, the exact volume multiplier of a block is $`|\det(I_d+U_k/L)|`$; the continuum law uses its infinitesimal limit rather than treating a discrete GD step or Adam as exact gradient flow.
+
+
+---
+
+### 7. Weight decay in the directly parameterized DLRN
+
+We now include an explicit L2 weight penalty in the continuous-depth, directly parameterized linear residual network. This is a separate extension of the unregularized learning laws above, not a regularizer imposed in the original experiments.
+
+For now take centered inputs, a single common target at the origin, and the linear velocity field $`f_\ell(h)=U_\ell h`$. The training objective becomes
+
+```math
+\mathcal J(\tau)=\mathcal L(\tau)+\frac{\gamma}{2}\int_0^1 d\ell\,\|U_\ell(\tau)\|_F^2,\qquad \gamma>0.
+```
+
+Here $`\mathcal L=\frac12\mathrm{Tr}\,\Sigma_1`$ is the endpoint MSE, excluding the regularizer. The forward and adjoint equations are unchanged, and the independently parameterized layers evolve by Euclidean gradient flow:
+
+```math
+\boxed{
+\partial_\tau U_\ell
+=-M_\ell^TM_\ell\Sigma_\ell-\gamma U_\ell.
+}
+```
+
+Weight decay drives the residual velocity gradient towards zero, i.e. towards identity propagation, opposing the contraction driven by endpoint supervision.
+
+#### 7.1 The modified material-volume law
+
+The material-volume identity is purely kinematic and is unaffected by the optimizer:
+
+```math
+\partial_\ell\log\mathcal V=\mathrm{Tr}\,U_\ell.
+```
+
+As before, $`M_\ell\Sigma_\ell M_\ell^T=\Sigma_1`$. Taking the trace of the learning equation gives
+
+```math
+\partial_\tau\mathrm{Tr}\,U_\ell
+=-\mathrm{Tr}\,\Sigma_1-\gamma\mathrm{Tr}\,U_\ell
+=-2\mathcal L-\gamma\mathrm{Tr}\,U_\ell.
+```
+
+Consequently,
+
+```math
+\boxed{
+(\partial_\tau+\gamma)\partial_\ell\log\mathcal V
+=-2\mathcal L(\tau).
+}
+```
+
+This equation is exact for arbitrary initial linear weight matrices under the stated zero-target assumptions. Its solution is
+
+```math
+\mathrm{Tr}\,U_\ell(\tau)=e^{-\gamma\tau}\mathrm{Tr}\,U_\ell(0)-Q_\gamma(\tau),
+```
+
+where
+
+```math
+Q_\gamma(\tau)=2\int_0^\tau ds\,e^{-\gamma(\tau-s)}\mathcal L(s),
+\qquad
+\dot Q_\gamma=2\mathcal L-\gamma Q_\gamma,
+\qquad Q_\gamma(0)=0.
+```
+
+Weight decay exponentially forgets the initial contraction profile and gives the loss history a finite memory timescale $`1/\gamma`$. The unregularized accumulated contraction is recovered at fixed training time as $`\gamma\to0`$.
+
+For a region anchored at a fixed depth $`\ell_0`$, with fixed reference volume, integration over depth gives the general profile
+
+```math
+\boxed{
+\log\frac{\mathcal V(\ell,\tau)}{\mathcal V(\ell_0)}
+=e^{-\gamma\tau}\log\frac{\mathcal V(\ell,0)}{\mathcal V(\ell_0)}
+-(\ell-\ell_0)Q_\gamma(\tau).
+}
+```
+
+At identity initialization the first term vanishes, so forward and backward profiles are respectively
+
+```math
+\boxed{
+\frac{\mathcal V(\ell,\tau)}{\mathcal V(0)}
+=e^{-\ell Q_\gamma(\tau)},
+\qquad
+\frac{\mathcal V(\ell,\tau)}{\mathcal V(1)}
+=e^{(1-\ell)Q_\gamma(\tau)}.
+}
+```
+
+The second expression describes the inverse image of a fixed ball around the output target. The depth profile is still exponential, but its rate of contraction or expansion need not grow indefinitely.
+
+#### 7.2 Exact reduction at identity initialization
+
+The invariant family constructed in Section 3 survives the addition of the term $`-\gamma U_\ell`$: all layers remain equal, symmetric and commute with the input covariance. This follows dynamically from the initial condition, rather than from weight sharing.
+
+```math
+\boxed{
+\dot U=-\Sigma_0e^{2U}-\gamma U.
+}
+```
+
+In the orthonormal eigenbasis $`\Sigma_0=R\,\mathrm{diag}(\lambda_a)R^T`$, the eigenvalues of $`U=R\,\mathrm{diag}(u_a)R^T`$ evolve independently:
+
+```math
+\boxed{
+\dot u_a=-\lambda_a e^{2u_a}-\gamma u_a,\qquad u_a(0)=0.
+}
+```
+
+The solution at finite training time can be obtained by one-dimensional integration of each mode. Equivalently, for $`q_a=-2u_a`$,
+
+```math
+\dot q_a=2\lambda_a e^{-q_a}-\gamma q_a,
+\qquad
+\tau=\int_0^{q_a(\tau)}\frac{dz}{2\lambda_a e^{-z}-\gamma z}
+\quad(\lambda_a>0).
+```
+
+The activations and covariance at any depth are then
+
+```math
+h_i(\ell,\tau)=R\,\mathrm{diag}(e^{\ell u_a(\tau)})R^Tx_i,
+\qquad
+\Sigma_\ell=R\,\mathrm{diag}(\lambda_a e^{2\ell u_a(\tau)})R^T.
+```
+
+#### 7.3 Exact late-time solution
+
+For $`\gamma>0`$ the scalar vector field has a unique stable zero: its derivative with respect to $`u_a`$ is $`-2\lambda_a e^{2u_a}-\gamma<0`$. Starting at identity, each nonzero-variance mode contracts monotonically towards this zero.
+
+At equilibrium,
+
+```math
+0=-\lambda_a e^{2u_a^*}-\gamma u_a^*.
+```
+
+Setting $`q_a^*=-2u_a^*`$ gives
+
+```math
+q_a^* e^{q_a^*}=\frac{2\lambda_a}{\gamma}.
+```
+
+Using the principal Lambert W function, denoted $`\mathsf W_0`$ to distinguish it from our accumulated canonical work $`W`$, we obtain
+
+```math
+\boxed{
+u_a^*=-\frac12\mathsf W_0\left(\frac{2\lambda_a}{\gamma}\right).
+}
+```
+
+Thus the limiting matrix and the limiting unregularized endpoint loss are
+
+```math
+\boxed{
+U^*=-\frac12 R\,\mathrm{diag}\left(\mathsf W_0\left(\frac{2\lambda_a}{\gamma}\right)\right)R^T,
+\qquad
+\mathcal L_*=\frac{\gamma}{4}\sum_a\mathsf W_0\left(\frac{2\lambda_a}{\gamma}\right).
+}
+```
+
+The expression for $`\mathcal L_*`$ follows directly from $`\lambda_a e^{2u_a^*}=-\gamma u_a^*`$. The local logarithmic contraction rate at equilibrium is
+
+```math
+\boxed{
+\mathrm{Tr}\,U^*=-\frac{2\mathcal L_*}{\gamma},
+\qquad
+Q_\gamma^*=\frac{2\mathcal L_*}{\gamma}.
+}
+```
+
+Linearizing the mode equation around equilibrium gives
+
+```math
+\partial_\tau\delta u_a
+=-\gamma(1+q_a^*)\delta u_a+O(\delta u_a^2),
+```
+
+so nonzero-variance modes approach equilibrium exponentially, with mode-dependent relaxation rates. Zero-variance modes remain zero at identity initialization.
+
+The exact forward and backward material-volume profiles at late training time are
+
+```math
+\boxed{
+\frac{\mathcal V(\ell,\infty)}{\mathcal V(0)}
+=\exp\left[-\frac{\ell}{2}\sum_a\mathsf W_0\left(\frac{2\lambda_a}{\gamma}\right)\right]
+=\exp\left[-\frac{2\mathcal L_*}{\gamma}\ell\right],
+}
+```
+
+```math
+\boxed{
+\frac{\mathcal V(\ell,\infty)}{\mathcal V(1)}
+=\exp\left[\frac{1-\ell}{2}\sum_a\mathsf W_0\left(\frac{2\lambda_a}{\gamma}\right)\right]
+=\exp\left[\frac{2\mathcal L_*}{\gamma}(1-\ell)\right].
+}
+```
+
+The inverse image of a circular output loop is generally an ellipse. Its principal semiaxes are rescaled by $`\exp[(1-\ell)q_a^*/2]`$. Both the shape and volume can be predicted from the input covariance and weight decay alone, in this special centered, identity-initialized model.
+
+For a volume contraction threshold $`q>1`$ relative to the initialized volume at the same depth, the front saturates at
+
+```math
+\ell_*^\infty=\frac{\log q}{Q_\gamma^*}=\frac{\gamma\log q}{2\mathcal L_*},
+```
+
+provided $`0<Q_\gamma^*`$ and the threshold is attained within the network ($`\ell_*^\infty\leq1`$).
+
+#### 7.4 Interpretation of the late-time limit
+
+Without weight decay, our previous solution was $`u_a=-\frac12\log(1+2\lambda_a\tau)`$. The loss goes to zero but the nonzero-variance weight eigenvalues diverge logarithmically. The volume of the transported region tends to zero at any positive depth in forward propagation, and the inverse volume grows without bound at depths below the output.
+
+With positive weight decay, the loss generally remains nonzero and the weights and geometry converge to finite values. The supervision and weight decay balance at late times. In the weak-decay limit $`\gamma\to0^+`$, $`\mathcal L_*\to0`$ while $`Q_\gamma^*\to\infty`$ if any covariance eigenvalue is positive. This follows from the large-argument asymptotics of the Lambert W function.
+
+| Observable (identity-initialized centered DLRN) | No weight decay | Positive weight decay |
+|---|---|---|
+| Weights in nonzero-variance directions | Diverge logarithmically | Converge to finite values |
+| Endpoint MSE | Tends to zero | Finite positive residual loss for nontrivial data |
+| Local logarithmic contraction | Strengthens indefinitely | Saturates at $`-2\mathcal L_*/\gamma`$ |
+| Backward volume expansion | Unbounded | Finite |
+| Volume contraction front | Moves towards the input | Saturates, if reached |
+
+These exact late-time expressions require the centered identity-initialized direct linear model. They are not an analytic solution of the factorized tanh network or of the general affine model.
+
+For clarity, in the presence of weight decay, the original boundary work identity still holds, $`W(1,\tau)=\mathcal L(0)-\mathcal L(\tau)`$, but the original positive local work density is modified:
+
+```math
+\partial_\ell\partial_\tau W
+=\|\dot U_\ell\|_F^2+\frac{\gamma}{2}\partial_\tau\|U_\ell\|_F^2.
+```
+
+It is the regularized objective $`\mathcal J`$, rather than necessarily the endpoint loss alone, that is monotonically decreasing under the regularized gradient flow.
+
+### 8. Extension to a common nonzero target and centroid transport
+
+The assumptions of the centered solution should be distinguished from the general volume formalism. The identity $`\partial_\ell\log\mathcal V=\mathrm{Tr}\,U_\ell`$ remains exact for any affine velocity field. The canonical work and adjoint identities derived earlier are not restricted to targets at the origin.
+
+For a purely linear network with arbitrary targets, the conserved pairing $`p_i^Th_i`$ implies
+
+```math
+\boxed{
+(\partial_\tau+\gamma)\partial_\ell\log\mathcal V
+=\left\langle(T_i-h_i(1))^Th_i(1)\right\rangle_i
+=-2\mathcal L+\left\langle T_i^T(T_i-h_i(1))\right\rangle_i.
+}
+```
+
+For centered inputs and a purely linear network with a common target $`T`$, the output centroid is identically zero, so the learning dynamics of the weights are identical to those for target zero. However, the total loss now includes the irreducible constant $`\|T\|^2/2`$, and the source in the volume law is minus the output covariance trace, not minus twice the total loss.
+
+To describe translation as well as contraction we should study the directly parameterized affine DLRN
+
+```math
+f_\ell(h)=U_\ell h+c_\ell.
+```
+
+For one class with common target $`T`$, decompose the activations into their centroid $`\mu_\ell`$ and centered fluctuations $`\xi_i=h_i-\mu_\ell`$, with covariance $`\Sigma_\ell=\langle\xi_i\xi_i^T\rangle`$. The loss decomposes exactly as
+
+```math
+\mathcal L=\frac12\|\mu_1-T\|^2+\frac12\mathrm{Tr}\,\Sigma_1.
+```
+
+The average adjoint is $`\bar p_\ell=M_\ell^T(T-\mu_1)`$, where $`M_\ell`$ is the downstream linear sensitivity. The forward and adjoint equations in depth are
+
+```math
+\begin{aligned}
+\partial_\ell\mu_\ell&=U_\ell\mu_\ell+c_\ell,\\
+\partial_\ell\Sigma_\ell&=U_\ell\Sigma_\ell+\Sigma_\ell U_\ell^T,\\
+\partial_\ell M_\ell&=-M_\ell U_\ell,\\
+\partial_\ell\bar p_\ell&=-U_\ell^T\bar p_\ell,
+\end{aligned}
+```
+
+with boundary conditions $`\mu_0=\langle x_i\rangle`$, $`\Sigma_0=\mathrm{Cov}(x_i)`$, $`M_1=I`$, and $`\bar p_1=T-\mu_1`$.
+
+Taking the same L2 penalty on both direct parameters, $`\gamma(\|U_\ell\|_F^2+\|c_\ell\|^2)/2`$ integrated over depth, the exact training equations are
+
+```math
+\boxed{
+\begin{aligned}
+\partial_\tau U_\ell&=-M_\ell^TM_\ell\Sigma_\ell+\bar p_\ell\mu_\ell^T-\gamma U_\ell,\\
+\partial_\tau c_\ell&=\bar p_\ell-\gamma c_\ell.
+\end{aligned}
+}
+```
+
+This gives the generalized volume learning law
+
+```math
+\boxed{
+(\partial_\tau+\gamma)\partial_\ell\log\mathcal V
+=-\mathrm{Tr}\,\Sigma_1+\bar p_\ell^T\mu_\ell.
+}
+```
+
+The first term is depth-independent and drives contraction. The second term couples centroid transport to contraction and can have either sign. If $`\mu_1=T`$, the mean adjoint vanishes, and the centered volume law holds instantaneously, regardless of the location of the target. It also provides a natural effective description of learning when the centroid term is negligible compared to the output covariance trace. Exact centroid matching need not persist under ordinary joint gradient flow.
+
+#### 8.1 Centroid transport generates curvature of the log-volume profile
+
+Differentiate the centroid pairing in depth:
+
+```math
+\partial_\ell(\bar p_\ell^T\mu_\ell)
+=-\bar p_\ell^TU_\ell\mu_\ell+\bar p_\ell^T(U_\ell\mu_\ell+c_\ell)
+=\bar p_\ell^Tc_\ell.
+```
+
+Thus, defining $`K_\ell=\partial_\ell^2\log\mathcal V=\partial_\ell\mathrm{Tr}\,U_\ell`$,
+
+```math
+(\partial_\tau+\gamma)K_\ell
+=\bar p_\ell^Tc_\ell
+=\frac12\partial_\tau\|c_\ell\|^2+\gamma\|c_\ell\|^2.
+```
+
+For identity initialization ($`U_\ell(0)=0,\ c_\ell(0)=0`$) and **no weight decay**, integration gives the particularly simple exact identity
+
+```math
+\boxed{
+\partial_\ell^2\log\mathcal V=\frac12\|c_\ell\|^2.
+}
+```
+
+With the same identity initialization and positive L2 decay on both parameters, the corresponding solution is
+
+```math
+\boxed{
+K_\ell(\tau)=\frac12\|c_\ell(\tau)\|^2+
+\frac{\gamma}{2}\int_0^\tau ds\,e^{-\gamma(\tau-s)}\|c_\ell(s)\|^2.
+}
+```
+
+At any stationary point with positive decay, $`K_\ell^*=\|c_\ell^*\|^2`$. The curvature is therefore nonnegative in either identity-initialized case. The local logarithmic contraction rate increases with depth; where it is negative, contraction is stronger in earlier layers than later layers. In particular, a nonlinear depth profile of the logarithmic volume can arise even in an affine network, without nonlinear activation functions. This is a potential contribution to the nonuniform contraction observed in the DNLRN, rather than an established explanation of those experiments.
+
+The affine system can equivalently be written as a linear system in homogeneous coordinates:
+
+```math
+\widetilde h=\begin{pmatrix}h\\1\end{pmatrix},
+\qquad
+\widetilde U_\ell=\begin{pmatrix}U_\ell&c_\ell\\0&0\end{pmatrix},
+\qquad
+\partial_\ell\widetilde h=\widetilde U_\ell\widetilde h.
+```
+
+The last row must remain zero, so the extra coordinate stays fixed at one. This is a constrained linear parameterization, not the unrestricted higher-dimensional linear problem solved in Section 3.
+
+#### 8.2 Equilibrium equations for the affine system with weight decay
+
+For $`\gamma>0`$ at a stationary point, write $`G_\ell=\langle p_i h_i^T\rangle_i`$. Then $`G_\ell=\gamma U_\ell`$ and $`\bar p_\ell=\gamma c_\ell`$. The forward and adjoint equations imply
+
+```math
+\partial_\ell G_\ell=-U_\ell^TG_\ell+G_\ell U_\ell^T+\bar p_\ell c_\ell^T.
+```
+
+Substituting the stationary conditions gives
+
+```math
+\boxed{
+\begin{aligned}
+\partial_\ell U_\ell&=[U_\ell,U_\ell^T]+c_\ell c_\ell^T,\\
+\partial_\ell c_\ell&=-U_\ell^Tc_\ell.
+\end{aligned}
+}
+```
+
+Taking the trace recovers $`\partial_\ell^2\log\mathcal V=\|c_\ell\|^2`$ at equilibrium. The boundary data must still satisfy the endpoint supervision, covariance and stationarity conditions above. These are exact necessary equilibrium equations; convergence and a general explicit solution of the coupled affine system have not yet been established. The zero-target Lambert W solution is our solved reference case.
