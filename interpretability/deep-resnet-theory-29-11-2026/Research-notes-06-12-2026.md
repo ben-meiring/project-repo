@@ -112,7 +112,7 @@ Thus an off-center target generates an initial rotational component when the dis
 
 ## 4. Inference at two training checkpoints
 
-![Layerwise inference for the tanh ResNet, factorized affine model, and tied analytic solution at GD steps 20 and 120,000](./orthonormal-inference.gif)
+![Layerwise inference for the tanh ResNet, factorized affine model, and tied analytic solution at GD steps 20 and 120,000](./animations/orthonormal-inference.gif)
 
 Each frame advances one layer with the weights fixed. Blue points are the same 32 inputs from one crescent class, orange tracks their centroid, and the cross marks $T=(1,2)$. The input mean is approximately $(0.573,-0.795)$. Both numerical networks have 64 residual layers, hidden width 64, residual-stream dimension 2, residual step $1/64$, and full-batch GD rate $\eta=0.5$. They use identical orthonormal-column input matrices and zero output matrices and biases. The nonlinear block uses $B\tanh(Ah+b)+d_{\rm out}$.
 
